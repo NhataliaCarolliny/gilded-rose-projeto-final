@@ -1,7 +1,7 @@
 import pytest
 from gilded_rose_completo import GildedRose, Item
 
-def test_regras_gerais_de_qualidade_e_validade():
+def test_regras_gerais_de_qualidade_e_validade_dos_itens():
     # Arrange(prepara)
     itens = [
         Item("Espada normal", validade=10, qualidade=20), 
@@ -20,7 +20,7 @@ def test_regras_gerais_de_qualidade_e_validade():
     assert itens[1].qualidade == 2 # qualidade degrada duas vezes mais rápido.
     #Ao final de cada dia, o sistema diminui ambos os valores (validade e qualidade) de cada item.
 
-def test_excecoes_Aged_Brie():
+def test_excecoes_item_Aged_Brie():
     # Arrange(prepara)
     itens = [
         Item("Aged Brie", validade=2, qualidade=0),
@@ -37,7 +37,7 @@ def test_excecoes_Aged_Brie():
     assert itens[1].validade == -2
     assert itens[1].qualidade == 4 #Após o vencimento, aumenta o dobro
 
-def test_excecoes_sulfuras():
+def test_excecoes_item_sulfuras():
     # Arrange(prepara)
     itens = [
         Item("Sulfuras", validade=1, qualidade=80)
@@ -53,7 +53,7 @@ def test_excecoes_sulfuras():
     assert itens[0].qualidade == 80
     #Nunca diminui qualidade nem validade
 
-def test_excecoes_backstage_passes():
+def test_excecoes_item_backstage_passes():
     # Arrange(prepara)
     itens = [
         Item("Backstage passes", validade=20, qualidade=1),
@@ -76,3 +76,20 @@ def test_excecoes_backstage_passes():
     assert itens[2].qualidade == 6 #5 a 0 dias antes: ganha 3 de qualidade por dia.
     assert itens[3].validade == -1
     assert itens[3].qualidade == 0 #Após o show (validade < 0): qualidade vira 0.
+
+def test_excecao_item_conjurado():
+    # Arrange(prepara)
+    itens = [
+        Item("Conjurado", validade=3, qualidade=10),
+        Item("Conjurado", validade=-1, qualidade=5)
+    ]
+    rose = GildedRose(itens)
+
+    # Act (executa)
+    rose.atualizar_qualidade()
+
+    #Assert (verifica)
+    assert itens[0].validade == 2
+    assert itens[0].qualidade == 8 #Antes do vencimento: perdem 2 de qualidade por dia.
+    assert itens[1].validade == -2
+    assert itens[1].qualidade == 1 #Após o vencimento: perdem 4 de qualidade por dia.
