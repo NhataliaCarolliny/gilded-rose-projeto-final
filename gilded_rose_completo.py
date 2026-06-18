@@ -32,33 +32,45 @@ class GildedRose:
 
     def atualizar_qualidade(self):
         for item in self.itens:
-            if item.nome != "Aged Brie" and item.nome != "Backstage passes":
-                if item.qualidade > 0:
-                    if item.nome != "Sulfuras":
-                        item.qualidade = item.qualidade - 1
-            else:
-                if item.qualidade < 50:
-                    item.qualidade = item.qualidade + 1
-                    if item.nome == "Backstage passes":
-                        if item.validade < 11:
-                            if item.qualidade < 50:
-                                item.qualidade = item.qualidade + 1
-                        if item.validade < 6:
-                            if item.qualidade < 50:
-                                item.qualidade = item.qualidade + 1
-            if item.nome != "Sulfuras":
-                item.validade = item.validade - 1
-            if item.validade < 0:
-                if item.nome != "Aged Brie":
-                    if item.nome != "Backstage passes":
-                        if item.qualidade > 0:
-                            if item.nome != "Sulfuras":
-                                item.qualidade = item.qualidade - 1
-                    else:
-                        item.qualidade = 0
+            if item.nome != "Conjurado":
+                if item.nome != "Aged Brie" and item.nome != "Backstage passes":
+                    if item.qualidade > 0:
+                        if item.nome != "Sulfuras":
+                            item.qualidade = item.qualidade - 1
                 else:
                     if item.qualidade < 50:
                         item.qualidade = item.qualidade + 1
+                        if item.nome == "Backstage passes":
+                            if item.validade < 11:
+                                if item.qualidade < 50:
+                                    item.qualidade = item.qualidade + 1
+                            if item.validade < 6:
+                                if item.qualidade < 50:
+                                    item.qualidade = item.qualidade + 1
+                if item.nome != "Sulfuras":
+                    item.validade = item.validade - 1
+                if item.validade < 0:
+                    if item.nome != "Aged Brie":
+                        if item.nome != "Backstage passes":
+                            if item.qualidade > 0:
+                                if item.nome != "Sulfuras":
+                                    item.qualidade = item.qualidade - 1
+                        else:
+                            item.qualidade = 0
+                    else:
+                        if item.qualidade < 50:
+                            item.qualidade = item.qualidade + 1
+            else:
+                item.validade = item.validade - 1
+                if item.qualidade > 0 and item.qualidade <= 50:
+                    if item.validade > 0:
+                        item.qualidade = max(0, item.qualidade - 2)
+                    else:
+                        item.qualidade = max(0, item.qualidade - 4)
+                else:
+                    item.qualidade = 0                
+
+
 
 
 if __name__ == "__main__":
@@ -71,6 +83,7 @@ if __name__ == "__main__":
         Item("Backstage passes", validade=15, qualidade=20),
         Item("Backstage passes", validade=10, qualidade=49),
         Item("Backstage passes", validade=5, qualidade=49),
+        Item("Conjurado", validade=-2, qualidade=5)
     ]
     rose = GildedRose(itens)
     print("Dia 0:")
