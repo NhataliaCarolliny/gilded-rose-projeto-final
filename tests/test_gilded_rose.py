@@ -1,17 +1,12 @@
 import pytest
 from gilded_rose_completo import GildedRose, Item
 
-def test_atualizar_qualidade():
+def test_regras_gerais_de_qualidade_e_validade():
     # Arrange(prepara)
     itens = [
-        Item("Espada normal", validade=10, qualidade=20),
-        Item("Aged Brie", validade=2, qualidade=0),
-        Item("Espada vencida", validade=0, qualidade=7),
-        Item("Sulfuras", validade=0, qualidade=80),
-        Item("Sulfuras vencido", validade=-1, qualidade=80),
-        Item("Backstage passes", validade=15, qualidade=20),
-        Item("Backstage passes", validade=10, qualidade=49),
-        Item("Backstage passes", validade=5, qualidade=49),
+        Item("Espada normal", validade=10, qualidade=20), 
+        Item("Espada vencida", validade=-1, qualidade=4)
+        #A qualidade de um item nunca é negativa e nunca é maior que 50.
     ]
     rose = GildedRose(itens)
 
@@ -21,17 +16,63 @@ def test_atualizar_qualidade():
     #Assert (verifica)
     assert itens[0].validade == 9
     assert itens[0].qualidade == 19
-    assert itens[1].validade == 1
-    assert itens[1].qualidade == 1
-    assert itens[2].validade == -1
-    assert itens[2].qualidade == 5
-    assert itens[3].validade == 0
-    assert itens[3].qualidade == 80
-    assert itens[4].validade == -2
-    assert itens[4].qualidade == 78
-    assert itens[5].validade == 14
-    assert itens[5].qualidade == 21
-    assert itens[6].validade == 9 
-    assert itens[6].qualidade == 50
-    assert itens[7].validade == 4
-    assert itens[7].qualidade == 50
+    assert itens[1].validade == -2 # Após o vencimento a
+    assert itens[1].qualidade == 2 # qualidade degrada duas vezes mais rápido.
+    #Ao final de cada dia, o sistema diminui ambos os valores (validade e qualidade) de cada item.
+
+def test_excecoes_Aged_Brie():
+    # Arrange(prepara)
+    itens = [
+        Item("Aged Brie", validade=2, qualidade=0),
+        Item("Aged Brie", validade=-1, qualidade=2)
+    ]
+    rose = GildedRose(itens)
+
+    # Act (executa)
+    rose.atualizar_qualidade()
+
+    #Assert (verifica)
+    assert itens[0].validade == 1
+    assert itens[0].qualidade == 1 #Aumenta sua qualidade quanto mais velho fica
+    assert itens[1].validade == -2
+    assert itens[1].qualidade == 4 #Após o vencimento, aumenta o dobro
+
+def test_excecoes_sulfuras():
+    # Arrange(prepara)
+    itens = [
+        Item("Sulfuras", validade=1, qualidade=80)
+        #Sua qualidade é fixa em 80
+    ]
+    rose = GildedRose(itens)
+
+    # Act (executa)
+    rose.atualizar_qualidade()
+
+    #Assert (verifica)
+    assert itens[0].validade == 1
+    assert itens[0].qualidade == 80
+    #Nunca diminui qualidade nem validade
+
+def test_excecoes_backstage_passes():
+    # Arrange(prepara)
+    itens = [
+        Item("Backstage passes", validade=20, qualidade=1),
+        Item("Backstage passes", validade=9, qualidade=2),
+        Item("Backstage passes", validade=4, qualidade=3),
+        Item("Backstage passes", validade=0, qualidade=4)
+    ]
+    rose = GildedRose(itens)
+
+    # Act (executa)
+    rose.atualizar_qualidade()
+
+    #Assert (verifica)
+    #Aumenta a qualidade conforme a data do show se aproxima
+    assert itens[0].validade == 19
+    assert itens[0].qualidade == 2 #11 ou mais dias antes: ganha 1 de qualidade por dia.
+    assert itens[1].validade == 8
+    assert itens[1].qualidade == 4 #10 a 6 dias antes: ganha 2 de qualidade por dia.
+    assert itens[2].validade == 3
+    assert itens[2].qualidade == 6 #5 a 0 dias antes: ganha 3 de qualidade por dia.
+    assert itens[3].validade == -1
+    assert itens[3].qualidade == 0 #Após o show (validade < 0): qualidade vira 0.
