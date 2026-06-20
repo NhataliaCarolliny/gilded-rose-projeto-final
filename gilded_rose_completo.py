@@ -14,7 +14,15 @@ Sua missão completa está em INSTRUCOES_PROJETO_FINAL.md.
 NÃO modifique a classe Item nem suas propriedades, Allison não tem
 permissão (a classe é da empresa Goblin que fornece o pacote).
 """
+import logging
+logger = logging.getLogger("gildedRose")
+logger.setLevel(logging.INFO)
+handler = logging.StreamHandler()
+handler.setFormatter(logging.Formatter(
+    "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+))
 
+logger.addHandler(handler)
 
 class Item:
     def __init__(self, nome: str, validade: int, qualidade: int):
@@ -70,6 +78,9 @@ class GildedRose:
                 else:
                     item.qualidade = 0                
 
+# Code Smells
+# Magic Number: Número "solto" no código sem explicação, por exemplo "<50", ">0", "<6", "+1"
+# Long Parameter List: Função com muitos parâmetros
 
 
 
@@ -86,10 +97,10 @@ if __name__ == "__main__":
         Item("Conjurado", validade=-2, qualidade=5)
     ]
     rose = GildedRose(itens)
-    print("Dia 0:")
+    logger.info("Dia 0:")
     for item in rose.itens:
-        print(f"  {item}")
+        logger.info(f"{item}")
     rose.atualizar_qualidade()
-    print("\nDia 1:")
+    logger.info("\nDia 1:")
     for item in rose.itens:
-        print(f"  {item}")
+        logger.info(f"{item}")
