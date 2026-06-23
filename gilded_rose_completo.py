@@ -31,58 +31,90 @@ class Item:
         self.qualidade = qualidade
 
     def __repr__(self):
-        return f"{self.nome}, {self.validade}, {self.qualidade}"
+        return f"{self.nome}, {self.validade}, {self.qualidade}"           
 
+class ItemComum:
+    def atualizar_item_comum(self, item):
+        item.validade -= 1
 
+        if item.validade < 0:
+            item.qualidade = max(0, item.qualidade - 2)
+        else:
+            item.qualidade = max(0, item.qualidade - 1)
+
+        if item.qualidade > 50:
+            item.qualidade = 50
+
+class AgedBrie: 
+    def agedBrie_excecoes(self, item):
+        item.validade -= 1
+        if item.validade > 0:
+            item.qualidade = max(0, item.qualidade + 1)
+        else:
+            item.qualidade = max(0, item.qualidade + 2)
+        
+        if item.qualidade > 50:
+            item.qualidade = 50
+
+class Sulfuras:
+    def sulfuras_excecoes(self, item):
+        item.qualidade = 80
+
+class BackstagePasses:
+    def backstagePasses_excecoes(self, item):
+        item.validade -= 1
+        if item.validade < 0:
+            item.qualidade = 0
+        elif item.validade < 5:
+            item.qualidade = max(0, item.qualidade + 3)
+        elif item.validade < 10:
+            item.qualidade = max(0, item.qualidade + 2)
+        else:
+            item.qualidade = max(0, item.qualidade + 1)
+
+        if item.qualidade > 50:
+            item.qualidade = 50
+
+class Conjurado:  
+    def conjurado_excesoes(self, item):
+        item.validade -= 1
+        if item.validade > 0:
+            item.qualidade = max(0, item.qualidade - 2)
+        else:
+            item.qualidade = max(0, item.qualidade - 4)
+        
+        if item.qualidade > 50:
+            item.qualidade = 50
+            
 class GildedRose:
     def __init__(self, itens: list[Item]):
         self.itens = itens
+        self.itemComum = ItemComum()
+        self.agedBrie = AgedBrie()
+        self.sulfuras = Sulfuras()
+        self.backstagePasses = BackstagePasses()
+        self.conjurado = Conjurado()
 
-    def atualizar_qualidade(self):
+    def atualiza_itens(self):
         for item in self.itens:
-            if item.nome != "Conjurado":
-                if item.nome != "Aged Brie" and item.nome != "Backstage passes":
-                    if item.qualidade > 0:
-                        if item.nome != "Sulfuras":
-                            item.qualidade = item.qualidade - 1
-                else:
-                    if item.qualidade < 50:
-                        item.qualidade = item.qualidade + 1
-                        if item.nome == "Backstage passes":
-                            if item.validade < 11:
-                                if item.qualidade < 50:
-                                    item.qualidade = item.qualidade + 1
-                            if item.validade < 6:
-                                if item.qualidade < 50:
-                                    item.qualidade = item.qualidade + 1
-                if item.nome != "Sulfuras":
-                    item.validade = item.validade - 1
-                if item.validade < 0:
-                    if item.nome != "Aged Brie":
-                        if item.nome != "Backstage passes":
-                            if item.qualidade > 0:
-                                if item.nome != "Sulfuras":
-                                    item.qualidade = item.qualidade - 1
-                        else:
-                            item.qualidade = 0
-                    else:
-                        if item.qualidade < 50:
-                            item.qualidade = item.qualidade + 1
+            if item.nome == "Aged Brie":
+                self.agedBrie.agedBrie_excecoes(item)
+            
+            elif item.nome == "Sulfuras" or item.nome == "Sulfuras vencido":
+                self.sulfuras.sulfuras_excecoes(item)
+            
+            elif item.nome == "Backstage passes":
+                self.backstagePasses.backstagePasses_excecoes(item)
+            
+            elif item.nome == "Conjurado":
+                self.conjurado.conjurado_excesoes(item)
+            
             else:
-                item.validade = item.validade - 1
-                if item.qualidade > 0 and item.qualidade <= 50:
-                    if item.validade > 0:
-                        item.qualidade = max(0, item.qualidade - 2)
-                    else:
-                        item.qualidade = max(0, item.qualidade - 4)
-                else:
-                    item.qualidade = 0                
+                self.itemComum.atualizar_item_comum(item)
 
 # Code Smells
 # Magic Number: Número "solto" no código sem explicação, por exemplo "<50", ">0", "<6", "+1"
 # Long Parameter List: Função com muitos parâmetros
-
-
 
 if __name__ == "__main__":
     itens = [
@@ -100,7 +132,7 @@ if __name__ == "__main__":
     logger.info("Dia 0:")
     for item in rose.itens:
         logger.info(f"{item}")
-    rose.atualizar_qualidade()
+    rose.atualiza_itens()
     logger.info("\nDia 1:")
     for item in rose.itens:
         logger.info(f"{item}")
