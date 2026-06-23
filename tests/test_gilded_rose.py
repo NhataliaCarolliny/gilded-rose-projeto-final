@@ -11,7 +11,7 @@ def test_regras_gerais_de_qualidade_e_validade_dos_itens():
     rose = GildedRose(itens)
 
     # Act (executa)
-    rose.atualizar_qualidade()
+    rose.atualiza_itens()
 
     #Assert (verifica)
     assert itens[0].validade == 9
@@ -29,7 +29,7 @@ def test_excecoes_item_Aged_Brie():
     rose = GildedRose(itens)
 
     # Act (executa)
-    rose.atualizar_qualidade()
+    rose.atualiza_itens()
 
     #Assert (verifica)
     assert itens[0].validade == 1
@@ -46,7 +46,7 @@ def test_excecoes_item_sulfuras():
     rose = GildedRose(itens)
 
     # Act (executa)
-    rose.atualizar_qualidade()
+    rose.atualiza_itens()
 
     #Assert (verifica)
     assert itens[0].validade == 1
@@ -64,7 +64,7 @@ def test_excecoes_item_backstage_passes():
     rose = GildedRose(itens)
 
     # Act (executa)
-    rose.atualizar_qualidade()
+    rose.atualiza_itens()
 
     #Assert (verifica)
     #Aumenta a qualidade conforme a data do show se aproxima
@@ -86,7 +86,7 @@ def test_excecao_item_conjurado():
     rose = GildedRose(itens)
 
     # Act (executa)
-    rose.atualizar_qualidade()
+    rose.atualiza_itens()
 
     #Assert (verifica)
     assert itens[0].validade == 2
