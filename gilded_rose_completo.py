@@ -35,6 +35,16 @@ class Item:
 
 class ItemComum:
     def atualizar_item_comum(self, item):
+        """ Faz alterações nos itens que não tem exceções.
+
+        Args:
+            item (string): Identifica o objeto que vai ser alterado.
+        
+        Returns:
+            O item atualizado, alterando a validade e a qualidade.
+            Item comum tem a validade dimunuída todos os dias, e quando a validade está vencida(<0) tem a qualidade diminuida em -2, e quando a validade é maior que 0 a qualidade é aumentada em +1.
+            A qualidade nunca é negativa e nem maior que 50.
+        """
         item.validade -= 1
 
         if item.validade < 0:
@@ -47,6 +57,16 @@ class ItemComum:
 
 class AgedBrie: 
     def agedBrie_excecoes(self, item):
+        """ Faz alterações no item Aged Brie com suas respectivas exceções.
+
+        Args:
+            item (string): Identifica o objeto que vai ser alterado.
+        
+        Returns:
+            O item atualizado, alterando a validade e a qualidade.
+            Aged Brie tem a validade dimunuída todos os dias, quando a validade é maior que 0 a qualidade aumenta +1, e quando a validade é menor que 0 a qualidade aumenta +2.
+            A qualidade nunca é negativa e nem maior que 50.
+        """
         item.validade -= 1
         if item.validade > 0:
             item.qualidade = max(0, item.qualidade + 1)
@@ -58,10 +78,32 @@ class AgedBrie:
 
 class Sulfuras:
     def sulfuras_excecoes(self, item):
+        """ Faz alterações no item Sulfuras/Sulfuras vencido com suas respectivas exceções.
+
+        Args:
+            item (string): Identifica o objeto que vai ser alterado.
+        
+        Returns:
+            O item mantem a validade e a qualidade sem alterações.
+            Tem qualidade fixa em 80.
+        """
         item.qualidade = 80
 
 class BackstagePasses:
     def backstagePasses_excecoes(self, item):
+        """ Faz alterações no item Backstage Passes com suas respectivas exceções.
+
+        Args:
+            item (string): Identifica o objeto que vai ser alterado.
+        
+        Returns:
+            O item atualizado, alterando a validade e a qualidade.
+            Backstage Passes tem a validade dimunuída todos os dias, quando a validade está vencida (<0) a qualidade é igual a 0, 
+            quando a validade é entre 5 e 0 a qualidade é aumentada em +3, 
+            quando a validade é entre 10 e 6 a qualidade é aumentada em +2 
+            e quando a validade é maior que 11 a qualidade é aumentada em +1.
+            A qualidade nunca é negativa e nem maior que 50.
+        """
         item.validade -= 1
         if item.validade < 0:
             item.qualidade = 0
@@ -77,6 +119,17 @@ class BackstagePasses:
 
 class Conjurado:  
     def conjurado_excesoes(self, item):
+        """ Faz alterações no item Conjurado com suas respectivas exceções.
+
+        Args:
+            item (string): Identifica o objeto que vai ser alterado.
+        
+        Returns:
+            O item atualizado, alterando a validade e a qualidade.
+            Conjurado tem a validade dimunuída todos os dias, quando a validade é maior que 0 a qualidade é diminuída em -2,
+            e quando a validade está vencida (<0) a qualidade é diminuída em -4.
+            A qualidade nunca é negativa e nem maior que 50.
+        """
         item.validade -= 1
         if item.validade > 0:
             item.qualidade = max(0, item.qualidade - 2)
@@ -96,6 +149,11 @@ class GildedRose:
         self.conjurado = Conjurado()
 
     def atualiza_itens(self):
+        """ Faz a escolha do item e direciona para a classe/função correspondente
+        
+        Returns:
+            De acordo com o item escolhido pode direcionar para a classe/função AgedBrie(agedBrie_excecoes), Sulfuras(sulfuras_excecoes), BackstagePasses(backstagePasses_excecoes), Conjurado(conjurado_excesoes) e ItemComum(atualizar_item_comum)
+        """
         for item in self.itens:
             if item.nome == "Aged Brie":
                 self.agedBrie.agedBrie_excecoes(item)
@@ -112,7 +170,7 @@ class GildedRose:
             else:
                 self.itemComum.atualizar_item_comum(item)
 
-# Code Smells
+# Code Smells do código anterior
 # Magic Number: Número "solto" no código sem explicação, por exemplo "<50", ">0", "<6", "+1"
 # Long Parameter List: Função com muitos parâmetros
 
